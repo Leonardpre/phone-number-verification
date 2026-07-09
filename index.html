@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign Up · Verify Phone</title>
+    <style>
+        :root {
+            --bg-0: #0a0b0d;
+            --bg-1: #111318;
+            --bg-2: #181b21;
+            --border: #262a32;
+            --border-hi: #3a3f4a;
+            --text-0: #f2f3f5;
+            --text-1: #9aa0ab;
+            --text-2: #5c6270;
+            --amber: #f5a623;
+            --amber-dim: #8a6118;
+            --amber-glow: rgba(245, 166, 35, 0.16);
+            --danger: #e5484d;
+            --success: #3ecf8e;
+            --mono: 'JetBrains Mono', 'SF Mono', ui-monospace, Consolas, monospace;
+            --sans: 'Inter', 'Segoe UI', system-ui, sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html,
+        body {
+            height: 100%;
+            background: var(--bg-0);
+            color: var(--text-0);
+            font-family: var(--sans);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            background-image:
+                radial-gradient(circle at 15% 10%, rgba(245, 166, 35, 0.06), transparent 40%),
+                radial-gradient(circle at 85% 90%, rgba(245, 166, 35, 0.04), transparent 45%);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Faint grid texture */
+        body::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(255, 255, 255, 0.015) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.015) 1px, transparent 1px);
+            background-size: 36px 36px;
+            pointer-events: none;
+        }
+
+        .card {
+            position: relative;
+            width: 100%;
+            max-width: 420px;
+            background: linear-gradient(180deg, var(--bg-1), var(--bg-0));
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 36px 32px 30px;
+            box-shadow:
+                0 0 0 1px rgba(255, 255, 255, 0.02),
+                0 30px 60px -20px rgba(0, 0, 0, 0.6);
+        }
+
+        .terminal-bar {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 26px;
+        }
+
+        .dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: var(--border-hi);
+        }
+
+        .terminal-label {
+            margin-left: 8px;
+            font-family: var(--mono);
+            font-size: 11px;
+            letter-spacing: 0.08em;
+            color: var(--text-2);
+            text-transform: uppercase;
+        }
+
+        .step-track {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 28px;
+            font-family: var(--mono);
+            font-size: 11px;
+            color: var(--text-2);
+        }
+
+        .step-track .seg {
+            flex: 1;
+            height: 2px;
+            background: var(--border);
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .step-track .seg i {
+            display: block;
+            height: 100%;
+            width: 0%;
+            background: var(--amber);
+            transition: width .5s ease;
+        }
+
+        .step-track .seg.done i {
+            width: 100%;
+        }
+
+        .step-track .seg.active i {
+            width: 50%;
+        }
+
+        h1 {
+            font-size: 21px;
+            font-weight: 600;
+            letter-spacing: -0.01em;
+            margin-bottom: 6px;
+        }
+
+        .sub {
+            font-size: 13.5px;
+            color: var(--text-1);
+            line-height: 1.5;
+            margin-bottom: 26px;
+        }
+
+        .sub b {
+            color: var(--text-0);
+            font-weight: 600;
+        }
+
+        .field {
+            margin-bottom: 18px;
+        }
+
+        label {
+            display: block;
+            font-family: var(--mono);
+            font-size: 11px;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: var(--text-2);
+            margin-bottom: 8px;
+        }
+
+        .phone-row {
+            display: flex;
+            gap: 8px;
+        }
+
+        select,
+        input {
+            background: var(--bg-2);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text-0);
+            font-family: var(--sans);
+            font-size: 14.5px;
+            padding: 12px 14px;
+            outline: none;
+            transition: border-color .15s ease, box-shadow .15s ease;
+            width: 100%;
+        }
+
+        select {
+            width: 98px;
+            flex-shrink: 0;
+            font-family: var(--mono);
+            cursor: pointer;
+            appearance: none;
+            background-image: linear-gradient(45deg, transparent 50%, var(--text-2) 50%), linear-gradient(135deg, var(--text-2) 50%, transparent 50%);
+            background-position: calc(100% - 16px) center, calc(100% - 11px) center;
+            background-size: 5px 5px, 5px 5px;
+            background-repeat: no-repeat;
+        }
+
+        input::placeholder {
+            color: var(--text-2);
+        }
+
+        select:focus,
+        input:focus {
+            border-color: var(--amber-dim);
+            box-shadow: 0 0 0 3px var(--amber-glow);
+        }
+
+        .hint {
+            font-size: 12px;
+            color: var(--text-2);
+            margin-top: 7px;
+            font-family: var(--mono);
+        }
+
+        .otp-row {
+            display: flex;
+            gap: 8px;
+            justify-content: space-between;
+        }
+
+        .otp-row input {
+            text-align: center;
+            font-family: var(--mono);
+            font-size: 20px;
+            padding: 12px 0;
+            width: 48px;
+            letter-spacing: 0;
+        }
+
+        button {
+            font-family: var(--sans);
+            font-weight: 600;
+            font-size: 14.5px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: transform .1s ease, opacity .15s ease, background .15s ease;
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        button:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        .btn-primary {
+            width: 100%;
+            background: var(--amber);
+            color: #1a1200;
+            padding: 13px;
+            margin-top: 6px;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: #ffb843;
+        }
+
+        .btn-ghost {
+            background: transparent;
+            color: var(--text-1);
+            padding: 8px 0;
+            font-size: 13px;
+            text-decoration: underline;
+            text-underline-offset: 3px;
+        }
+
+        .btn-ghost:hover:not(:disabled) {
+            color: var(--amber);
+        }
+
+        .row-between {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 16px;
+        }
+
+        .resend-timer {
+            font-family: var(--mono);
+            font-size: 12px;
+            color: var(--text-2);
+        }
+
+        .status-banner {
+            display: none;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            padding: 10px 12px;
+            border-radius: 8px;
+            margin-bottom: 18px;
+            font-family: var(--mono);
+        }
+
+        .status-banner.show {
+            display: flex;
+        }
+
+        .status-banner.error {
+            background: rgba(229, 72, 77, 0.1);
+            border: 1px solid rgba(229, 72, 77, 0.3);
+            color: var(--danger);
+        }
+
+        .status-banner.success {
+            background: rgba(62, 207, 142, 0.1);
+            border: 1px solid rgba(62, 207, 142, 0.3);
+            color: var(--success);
+        }
+
+        .step {
+            display: none;
+        }
+
+        .step.active {
+            display: block;
+            animation: fade .35s ease;
+        }
+
+        @keyframes fade {
+            from {
+                opacity: 0;
+                transform: translateY(4px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .check-badge {
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            background: rgba(62, 207, 142, 0.12);
+            border: 1px solid rgba(62, 207, 142, 0.35);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 6px auto 20px;
+        }
+
+        .check-badge svg {
+            width: 24px;
+            height: 24px;
+        }
+
+        .foot-link {
+            text-align: center;
+            font-size: 13px;
+            color: var(--text-2);
+            margin-top: 22px;
+        }
+
+        .foot-link a {
+            color: var(--amber);
+            text-decoration: none;
+        }
+
+        .foot-link a:hover {
+            text-decoration: underline;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .step.active {
+                animation: none;
+            }
+            .step-track .seg i {
+                transition: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="card">
+        <div class="terminal-bar">
+            <span class="dot" style="background:#e5484d;"></span>
+            <span class="dot" style="background:#f5a623;"></span>
+            <span class="dot" style="background:#3ecf8e;"></span>
+            <span class="terminal-label">auth/signup.sh</span>
+        </div>
+
+        <div class="step-track">
+            <div class="seg" id="segA"><i></i></div>
+            <div class="seg" id="segB"><i></i></div>
+        </div>
+
+        <div id="banner" class="status-banner"></div>
+
+        <!-- STEP 1: Phone Entry -->
+        <div class="step active" id="step1">
+            <h1>Verify your number</h1>
+            <p class="sub">We'll text a 6-digit code to confirm it's you. Standard rates may apply.</p>
+
+            <div class="field">
+                <label for="phone-input">Phone number</label>
+                <div class="phone-row">
+                    <select id="countryCode">
+                        <option value="+234" selected>NG +234</option>
+                        <option value="+1">US +1</option>
+                        <option value="+44">UK +44</option>
+                        <option value="+233">GH +233</option>
+                        <option value="+27">ZA +27</option>
+                    </select>
+                    <input type="tel" id="phone-input" placeholder="801 234 5678" inputmode="numeric">
+                </div>
+                <div class="hint" id="phoneHint">Enter without the leading zero.</div>
+            </div>
+
+            <button class="btn-primary" id="sendCodeBtn" onclick="sendCode()">Send code</button>
+
+            <p class="foot-link">Already have an account? <a href="#">Log in</a></p>
+        </div>
+
+        <!-- STEP 2: OTP Entry -->
+        <div class="step" id="step2">
+            <h1>Enter the code</h1>
+            <p class="sub">Sent to <b id="phoneDisplay"></b>.</p>
+
+            <div class="field">
+                <label>6-digit code</label>
+                <div class="otp-row">
+                    <input type="text" maxlength="1" class="otp-digit" data-i="0" inputmode="numeric">
+                    <input type="text" maxlength="1" class="otp-digit" data-i="1" inputmode="numeric">
+                    <input type="text" maxlength="1" class="otp-digit" data-i="2" inputmode="numeric">
+                    <input type="text" maxlength="1" class="otp-digit" data-i="3" inputmode="numeric">
+                    <input type="text" maxlength="1" class="otp-digit" data-i="4" inputmode="numeric">
+                    <input type="text" maxlength="1" class="otp-digit" data-i="5" inputmode="numeric">
+                </div>
+            </div>
+
+            <button class="btn-primary" id="verifyBtn">Verify & continue</button>
+
+            <div class="row-between">
+                <button class="btn-ghost" id="changeNumberBtn">Change number</button>
+                <span class="resend-timer" id="resendTimer">Verification active</span>
+            </div>
+        </div>
+
+        <!-- STEP 3: Success -->
+        <div class="step" id="step3">
+            <div class="check-badge">
+                <svg viewBox="0 0 24 24" fill="none" stroke="#3ecf8e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+            </div>
+            <h1 style="text-align:center;">Number verified</h1>
+            <p class="sub" style="text-align:center;">You're all set. Continue to finish creating your account.</p>
+            <button class="btn-primary" id="continueBtn" onclick="location.reload()">Continue to dashboard</button>
+        </div>
+    </div>
+
+    <!-- Firebase Script Architecture Integration -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+        import { getAuth, RecaptchaVerifier, signInWithPhoneNumber } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyDzRzGKBappfw7NXgkz_8PyFzKAzJWAJDA",
+            authDomain: "phone-verification-2129c.firebaseapp.com",
+            projectId: "phone-verification-2129c",
+            storageBucket: "phone-verification-2129c.firebasestorage.app",
+            messagingSenderId: "178474578022",
+            appId: "1:178474578022:web:aa6b214dcefaa5c14a3da7"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+
+        // Core View Router Logic
+        const navigateToStep = (stepNum) => {
+            document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+            document.getElementById(`step${stepNum}`).classList.add('active');
+            
+            const segA = document.getElementById('segA');
+            const segB = document.getElementById('segB');
+
+            if (stepNum === 1) {
+                segA.className = "seg active";
+                segB.className = "seg";
+            } else if (stepNum === 2) {
+                segA.className = "seg done";
+                segB.className = "seg active";
+            } else if (stepNum === 3) {
+                segA.className = "seg done";
+                segB.className = "seg done";
+            }
+        };
+
+        const showBanner = (message, type = 'error') => {
+            const banner = document.getElementById('banner');
+            banner.textContent = message;
+            banner.className = `status-banner show ${type}`;
+        };
+
+        const clearBanner = () => {
+            document.getElementById('banner').className = 'status-banner';
+        };
+
+        // Initialize reCAPTCHA on the submit button instance safely
+        window.recaptchaVerifier = new RecaptchaVerifier(auth, 'sendCodeBtn', {
+            'size': 'invisible',
+            'callback': (response) => { clearBanner(); }
+        });
+
+        // Step 1 Module Execution
+        const sendCode = () => {
+            clearBanner();
+            const countryCode = document.getElementById('countryCode').value;
+            let rawPhone = document.getElementById('phone-input').value.trim();
+
+            if (!rawPhone) {
+                showBanner("Please enter your phone number.");
+                return;
+            }
+
+            if (rawPhone.startsWith('0')) {
+                rawPhone = rawPhone.substring(1);
+            }
+
+            const formattedPhoneNumber = countryCode + rawPhone;
+            const appVerifier = window.recaptchaVerifier;
+
+            const sendBtn = document.getElementById('sendCodeBtn');
+            sendBtn.disabled = true;
+            sendBtn.textContent = "Sending script...";
+
+            signInWithPhoneNumber(auth, formattedPhoneNumber, appVerifier)
+                .then((confirmationResult) => {
+                    window.confirmationResult = confirmationResult;
+                    document.getElementById('phoneDisplay').textContent = formattedPhoneNumber;
+                    
+                    sendBtn.disabled = false;
+                    sendBtn.textContent = "Send code";
+                    
+                    navigateToStep(2);
+                    setupOtpInputs();
+                }).catch((error) => {
+                    sendBtn.disabled = false;
+                    sendBtn.textContent = "Send code";
+                    console.error(error);
+                    showBanner(error.message || "SMS routing token failed to transmit.");
+                });
+        };
+
+        // Step 2 Compilation and Parsing Logic
+        const verifyCode = () => {
+            clearBanner();
+            
+            let otpToken = "";
+            document.querySelectorAll('.otp-digit').forEach(input => {
+                otpToken += input.value.trim();
+            });
+
+            if (otpToken.length < 6) {
+                showBanner("Please complete all 6 elements of the verification code.");
+                return;
+            }
+
+            const verifyBtn = document.getElementById('verifyBtn');
+            verifyBtn.disabled = true;
+            verifyBtn.textContent = "Verifying code token...";
+
+            window.confirmationResult.confirm(otpToken)
+                .then((result) => {
+                    verifyBtn.disabled = false;
+                    verifyBtn.textContent = "Verify & continue";
+                    navigateToStep(3);
+                }).catch((error) => {
+                    verifyBtn.disabled = false;
+                    verifyBtn.textContent = "Verify & continue";
+                    console.error(error);
+                    showBanner("Invalid or expired code block token sequence.");
+                });
+        };
+
+        // Grid Autofocus Handler Configuration
+        const setupOtpInputs = () => {
+            const digits = document.querySelectorAll('.otp-digit');
+            digits.forEach((digit, index) => {
+                digit.value = "";
+                if(index === 0) digit.focus();
+
+                digit.oninput = (e) => {
+                    if (digit.value.length >= 1) {
+                        digit.value = digit.value[0];
+                        if (index < digits.length - 1) digits[index + 1].focus();
+                    }
+                };
+
+                digit.onkeydown = (e) => {
+                    if (e.key === "Backspace" && !digit.value && index > 0) {
+                        digits[index - 1].focus();
+                    }
+                };
+            });
+        };
+
+        // Global Bindings Mapping Strategy
+        document.getElementById('changeNumberBtn').onclick = () => {
+            clearBanner();
+            navigateToStep(1);
+        };
+
+        document.getElementById('verifyBtn').onclick = verifyCode;
+        window.sendCode = sendCode;
+
+        // Initialize UI Trackers
+        navigateToStep(1);
+    </script>
+</body>
+
+</html>
